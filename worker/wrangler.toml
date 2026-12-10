@@ -1,0 +1,8 @@
+name = "steppystep-mentor"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Адрес сайта, которому разрешено обращаться к воркеру (через запятую). Поменяй на свой.
+ALLOWED_ORIGIN = "https://gdev49df.github.io"
+MODEL = "llama-3.3-70b-versatile"
