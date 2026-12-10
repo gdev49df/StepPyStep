@@ -5,7 +5,7 @@
 window.SPS_LESSONS = [
   {
     id: 1,
-    title: "Привет, Python!",
+    title: "Привет, Python",
     short: "Команда print()",
     minutes: 10,
     theory: `

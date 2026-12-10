@@ -17,6 +17,13 @@
   const chats = {}; // история чата по урокам (только в памяти)
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const svg = (d) => `<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    check: svg('<path d="M3.5 8.5l3 3 6-7"/>'),
+    back: svg('<path d="M10 3.5L5.5 8l4.5 4.5"/>'),
+    next: svg('<path d="M6 3.5L10.5 8 6 12.5"/>'),
+    play: svg('<path d="M5 3.5v9l7.5-4.5z"/>')
+  };
   const doneCount = () => LESSONS.filter((l) => progress[l.id]).length;
 
   /* ---------- Python в отдельном потоке ---------- */
@@ -141,8 +148,8 @@
   /* ---------- шапка ---------- */
   function renderTop() {
     const n = doneCount(), t = LESSONS.length;
-    $("#topProgress").innerHTML =
-      `<span>${n} из ${t} уроков</span><span class="bar"><i style="width:${t ? (n / t) * 100 : 0}%"></i></span>`;
+    const steps = LESSONS.map((l, i) => `<i class="${progress[l.id] ? "on" : ""}" style="--h:${8 + i * 4}px"></i>`).join("");
+    $("#topProgress").innerHTML = `<span class="stairs" aria-hidden="true">${steps}</span><span>${n} из ${t}</span>`;
   }
 
   /* ---------- главная ---------- */
@@ -152,38 +159,43 @@
     app.innerHTML = `
       <section class="hero">
         <div class="hero-text">
-          <p class="eyebrow">Python для новичков</p>
-          <h1>Учим Python <span>шаг за шагом</span></h1>
-          <p class="lead">Короткие уроки, запуск кода прямо в браузере и ИИ-наставник, который подсказывает, а не решает за тебя.</p>
-          <a class="btn primary big" href="#/lesson/${next.id}">${started ? "Продолжить: " + esc(next.title) : "Начать с первого урока"}</a>
+          <h1>Python для новичков: наставник подсказывает, решаешь ты</h1>
+          <p class="lead">Короткие уроки, код запускается прямо в браузере. Когда застрял, наставник даёт подсказку, а не готовый ответ.</p>
+          <a class="btn primary big" href="#/lesson/${next.id}">${started ? "Продолжить: " + esc(next.title) : "Начать первый урок"}</a>
         </div>
-        <div class="hero-card" aria-hidden="true">
-          <div class="dots"><i></i><i></i><i></i></div>
-<pre><span class="k">def</span> <span class="f">step</span>(n):
-    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(n):
-        <span class="f">print</span>(<span class="s">"шаг"</span>, i + 1)
-
-<span class="f">step</span>(<span class="n">3</span>)</pre>
-        </div>
+        <figure class="peek" aria-label="Пример: ученик решает задачу, наставник подсказывает">
+          <div class="peek-bar"><span>main.py</span><span>Урок 4, циклы</span></div>
+          <div class="peek-code">
+            <div class="l"><b>1</b><span><span class="kw">def</span> total(n):</span></div>
+            <div class="l"><b>2</b><span>    s = <span class="num">0</span></span></div>
+            <div class="l hot"><b>3</b><span>    <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, n):</span></div>
+            <div class="l"><b>4</b><span>        s = s + i</span></div>
+            <div class="l"><b>5</b><span>    <span class="kw">return</span> s</span></div>
+          </div>
+          <div class="peek-out">total(4) вернула 6, а ожидалось 10</div>
+          <div class="peek-mentor">
+            <small>Наставник</small>
+            <p>Функция range не включает последнее число. Что нужно изменить, чтобы n тоже попало в сумму?</p>
+          </div>
+        </figure>
       </section>
 
       <section class="how">
-        <div><b>1</b><h3>Читай</h3><p>Коротко и без лишней теории.</p></div>
-        <div><b>2</b><h3>Пиши код</h3><p>Задание и редактор на одной странице.</p></div>
-        <div><b>3</b><h3>Спрашивай</h3><p>Наставник даёт подсказки, а не готовый ответ.</p></div>
+        <div><h3>Читай</h3><p>Коротко и без лишней теории, с примерами, которые можно сразу запустить.</p></div>
+        <div><h3>Пиши код</h3><p>Задание и редактор на одной странице, проверка решения одной кнопкой.</p></div>
+        <div><h3>Спрашивай</h3><p>Наставник объясняет ошибки и подсказывает следующий шаг, но решение остаётся за тобой.</p></div>
       </section>
 
       <section class="lessons">
         <h2>Уроки</h2>
-        <div class="grid">
+        <ol class="rows">
           ${LESSONS.map((l) => `
-            <a class="card ${progress[l.id] ? "done" : ""}" href="#/lesson/${l.id}">
-              <span class="num">${progress[l.id] ? "✓" : l.id}</span>
-              <h3>${esc(l.title)}</h3>
-              <p>${esc(l.short)}</p>
-              <small>≈ ${l.minutes} мин</small>
-            </a>`).join("")}
-        </div>
+            <li><a class="row ${progress[l.id] ? "done" : ""}" href="#/lesson/${l.id}">
+              <span class="step" aria-hidden="true"><i style="--i:${l.id}"></i></span>
+              <span class="row-main"><b>${esc(l.title)}</b><span>${esc(l.short)}</span></span>
+              <span class="row-meta">${progress[l.id] ? ICON.check + "Пройден" : "≈ " + l.minutes + " мин"}</span>
+            </a></li>`).join("")}
+        </ol>
       </section>`;
   }
 
@@ -201,14 +213,14 @@
     app.innerHTML = `
       <div class="lesson">
         <aside class="left">
-          <a class="back" href="#/">← Все уроки</a>
-          <p class="eyebrow">Урок ${lesson.id} из ${LESSONS.length}</p>
+          <a class="back" href="#/">${ICON.back}Все уроки</a>
+          <p class="meta">Урок ${lesson.id} из ${LESSONS.length}, около ${lesson.minutes} минут</p>
           <h1>${esc(lesson.title)}</h1>
           <div class="theory">${lesson.theory}</div>
           <div class="task"><b>Задание</b><p>${lesson.task}</p></div>
           <nav class="pager">
-            ${prev ? `<a class="btn" href="#/lesson/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}
-            ${next ? `<a class="btn" href="#/lesson/${next.id}">${esc(next.title)} →</a>` : "<span></span>"}
+            ${prev ? `<a class="btn" href="#/lesson/${prev.id}">${ICON.back}${esc(prev.title)}</a>` : "<span></span>"}
+            ${next ? `<a class="btn" href="#/lesson/${next.id}">${esc(next.title)}${ICON.next}</a>` : "<span></span>"}
           </nav>
         </aside>
 
@@ -218,7 +230,7 @@
               <span>main.py</span>
               <div class="actions">
                 <button class="btn ghost" id="reset" type="button">Сбросить</button>
-                <button class="btn" id="run" type="button">▶ Запустить</button>
+                <button class="btn" id="run" type="button">${ICON.play}Запустить</button>
                 <button class="btn primary" id="check" type="button">Проверить</button>
               </div>
             </div>
@@ -289,7 +301,7 @@
       return d;
     }
     if (chat.length) chat.forEach((m) => appendBubble(m.role === "user" ? "me" : "bot", chatHtml(m.content)));
-    else addMsg("bot", "Привет! Я наставник. Попробуй выполнить задание сам, а если застрянешь, нажми «Дай подсказку» или задай вопрос. Готовое решение я не дам, но помогу найти его самому.");
+    else addMsg("bot", "Я наставник. Попробуй выполнить задание сам, а если застрянешь, нажми «Дай подсказку» или задай вопрос. Готовое решение я не дам, но помогу найти его самому.");
 
     function setBusy(b) {
       busy = b;
@@ -325,7 +337,7 @@
       verdict.className = "verdict " + (res.ok ? "ok" : "bad");
       if (res.ok) {
         progress[id] = true; store.set("sps_progress", progress); renderTop();
-        verdict.innerHTML = `<b>Верно!</b> Урок пройден. ${next ? `<a class="btn primary" href="#/lesson/${next.id}">Следующий урок →</a>` : "Ты прошёл все уроки, отличная работа!"}`;
+        verdict.innerHTML = `<b>Верно.</b> Урок пройден. ${next ? `<a class="btn primary" href="#/lesson/${next.id}">Следующий урок</a>` : "Все уроки пройдены."}`;
       } else {
         verdict.innerHTML = `<b>Пока не то.</b> ${res.msg}${res.error ? `<pre>${esc(cleanError(res.error))}</pre>` : ""}`;
       }
